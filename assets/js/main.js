@@ -343,7 +343,8 @@
   }));
 
   /* ---------- live data ---------- */
-  const chip = $('#engineChip'), chipState = $('#engineState'), chipDetail = $('#engineDetail');
+  const blank = () => document.createElement('span');
+  const chip = $('#engineChip') || blank(), chipState = $('#engineState') || blank(), chipDetail = $('#engineDetail') || blank();
   async function getJSON(url, ms = 6000) {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), ms);
