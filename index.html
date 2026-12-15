@@ -47,7 +47,7 @@
 <header class="nav" id="nav">
   <a class="brand" href="#launch" aria-label="BALLOON home"><img src="/assets/img/logo.png" alt="" width="34" height="34"><span>balloon</span></a>
   <nav class="links" aria-label="Sections">
-    <a href="#engine">Engine</a><a href="#burn">Burn</a><a href="#fuel">Fuel</a><a href="#live">Live</a><a href="#anatomy">Anatomy</a><a href="#faq">FAQ</a>
+    <a href="#engine">Engine</a><a href="#burn">Burn</a><a href="#fuel">Fuel</a><a href="#live">Live</a><a href="#anatomy">Anatomy</a>
   </nav>
   <div class="nav-r">
     <button class="pill ca" id="caPill" type="button" aria-label="Copy contract address"><span class="ca-k">CA</span><span class="ca-v" id="caShort">drops at launch</span></button>
@@ -330,25 +330,6 @@ rpm = Math.min(240, 60 + 15 * realBuysLastMinute());</code></pre>
       <li class="rv"><b>Not financial advice.</b> Memecoins are volatile. Only use money you can lose.</li>
     </ul>
     <p class="fact rv"><span>41,000 m</span> The highest skydive on record started at about 41.4 km, in 2014.</p>
-  </div>
-</section>
-
-<!-- 53,000 m -->
-<section class="band" id="faq" data-alt="53000" data-name="Balloon record">
-  <div class="col">
-    <p class="kick rv"><b>11</b> · ALT 53,000 m</p>
-    <h2 class="rv">FAQ</h2>
-    <div class="faq">
-      <details class="rv"><summary>Is the engine running now?</summary><p>Not until launch. The status chip at the top and the live panel switch on by themselves when the engine starts. Until then they say so.</p></details>
-      <details class="rv"><summary>Where does the money for the buys come from?</summary><p>From BALLOON's creator fees, paid by pump.fun in SOL on every trade. The engine claims them once a minute and spends them one pump at a time.</p></details>
-      <details class="rv"><summary>Why burn instead of holding?</summary><p>A held bag can be sold. A burned token is gone. Burning everything the creator wallet buys means the most watched wallet on the chart can only ever be a buyer.</p></details>
-      <details class="rv"><summary>What happens if trading stops?</summary><p>Fees stop, so fuel stops. The engine keeps its reserve, pauses, and starts again with the next claim. The live panel shows fuel and runway the whole time.</p></details>
-      <details class="rv"><summary>Can the dev sell?</summary><p>The engine never sells. Anything that lands in the creator wallet is burned within 15 seconds, so there is no dev bag to sell.</p></details>
-      <details class="rv"><summary>What does “continuous marketing” mean here?</summary><p>A trade every second keeps the coin active on every terminal, the engine posts its own stats on a timer, and anyone can share the live balloon in one click. No copy coins.</p></details>
-      <details class="rv"><summary>How do I check all of this?</summary><p>Open the creator wallet on Solscan: you will see a buy roughly every second, a burn every 15 seconds and a fee claim every minute. Call getTokenSupply on the mint to see the burned supply.</p></details>
-      <details class="rv"><summary>Which chain?</summary><p>Solana. BALLOON launches on pump.fun and moves to PumpSwap when it graduates; the engine follows it automatically.</p></details>
-    </div>
-    <p class="fact rv"><span>53,000 m</span> The highest an uncrewed balloon has ever flown: 53.0 km, in 2002.</p>
   </div>
 </section>
 
