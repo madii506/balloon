@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://balloon-puce.vercel.app/assets/img/og.jpg">
 <link rel="preload" href="/assets/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=1">
+<link rel="stylesheet" href="/assets/css/style.css?v=2">
 <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.min.js","three/addons/":"/assets/vendor/"}}</script>
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -30,6 +30,7 @@
 <!-- fixed world: sky, stars, clouds, the balloon -->
 <div class="sky" id="sky" aria-hidden="true"></div>
 <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<canvas class="fx-sky" id="fxSky" aria-hidden="true"></canvas>
 <div class="clouds" id="clouds" aria-hidden="true"></div>
 <div class="stage" id="stage" aria-hidden="true"><img class="stage-fallback" src="/assets/img/balloon.webp" alt="" width="600" height="1216"></div>
 
@@ -50,7 +51,6 @@
     <a href="#engine">Engine</a><a href="#burn">Burn</a><a href="#fuel">Fuel</a><a href="#live">Live</a><a href="#anatomy">Anatomy</a>
   </nav>
   <div class="nav-r">
-    <button class="pill ca" id="caPill" type="button" aria-label="Copy contract address"><span class="ca-k">CA</span><span class="ca-v" id="caShort">drops at launch</span></button>
     <a class="btn btn-red btn-s" id="navBuy" href="#" data-act="buy">Buy</a>
   </div>
 </header>
@@ -71,6 +71,8 @@
   </div>
   <a class="scroll-cue" href="#why"><span>Scroll to take off</span><i></i></a>
 </section>
+
+<div class="marq m1" aria-hidden="true"><div class="marq-band"><div class="marq-in"><span>A dev buy every second</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Every pump burned</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Fees pay for it</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>The chain proves it</span><img src="/assets/img/logo.png" alt="" width="30" height="30"></div></div></div>
 
 <!-- 300 m -->
 <section class="band" id="why" data-alt="300" data-name="Rooftops">
@@ -99,6 +101,7 @@
         <circle cx="160" cy="160" r="118" class="loop-ring"/>
         <circle cx="160" cy="160" r="118" class="loop-run" id="loopRun"/>
       </svg>
+      <div class="loop-orbit"><i></i></div>
       <div class="loop-core"><span class="loop-big" id="loopTick">1</span><span class="loop-small">pump / second</span></div>
       <span class="loop-node n1">Fees</span><span class="loop-node n2">Claim</span><span class="loop-node n3">Pump</span><span class="loop-node n4">Burn</span><span class="loop-node n5">Repeat</span>
     </div>
@@ -144,6 +147,7 @@
       <div class="supply-row small"><span>Burned so far</span><b id="burnedAmt">—</b></div>
       <p class="note" id="supplyNote">Live from the chain once the CA is set. Until then the full 1,000,000,000 is shown.</p>
     </div>
+    <div class="chute rv" aria-hidden="true"><i class="tok" style="--k:0"></i><i class="tok" style="--k:1"></i><i class="tok" style="--k:2"></i><i class="tok" style="--k:3"></i><div class="fire"><b></b><b></b><b></b><b></b><b></b></div></div>
     <div class="cards2">
       <article class="card rv"><h3>Every 15 seconds</h3><p>The engine reads its own token balance and burns all of it in one BurnChecked transaction.</p></article>
       <article class="card rv"><h3>Nothing held back</h3><p>No dev bag builds up. If you see BALLOON sitting in the creator wallet, the next burn is at most 15 seconds away.</p></article>
@@ -214,6 +218,8 @@
     <p class="fact rv"><span>12,000 m</span> About −56 °C outside. Airliners cruise between 10 and 12 km.</p>
   </div>
 </section>
+
+<div class="marq m2 rev" aria-hidden="true"><div class="marq-band"><div class="marq-in"><span>60 pumps a minute</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Up to 240 with heat</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Never a dev sell</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Burned every 15 seconds</span><img src="/assets/img/logo.png" alt="" width="30" height="30"></div></div></div>
 
 <!-- 18,000 m -->
 <section class="band" id="marketing" data-alt="18000" data-name="Armstrong limit">
@@ -333,6 +339,8 @@ rpm = Math.min(240, 60 + 15 * realBuysLastMinute());</code></pre>
   </div>
 </section>
 
+<div class="marq m3" aria-hidden="true"><div class="marq-band"><div class="marq-in"><span>Buy</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Pump</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Burn</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Repeat</span><img src="/assets/img/logo.png" alt="" width="30" height="30"><span>Next stop: space</span><img src="/assets/img/logo.png" alt="" width="30" height="30"></div></div></div>
+
 <!-- 100 km -->
 <section class="band space" id="space" data-alt="100000" data-name="Kármán line">
   <div class="col">
@@ -350,10 +358,13 @@ rpm = Math.min(240, 60 + 15 * realBuysLastMinute());</code></pre>
 
 </main>
 
+<canvas class="fx-top" id="fxTop" aria-hidden="true"></canvas>
+<div class="alt-pop" id="altPop" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/assets/js/config.js?v=1"></script>
-<script src="/assets/js/main.js?v=1" defer></script>
-<script type="module" src="/assets/js/balloon3d.js?v=1"></script>
+<script src="/assets/js/main.js?v=2" defer></script>
+<script src="/assets/js/motion.js?v=2" defer></script>
+<script type="module" src="/assets/js/balloon3d.js?v=2"></script>
 </body>
 </html>
