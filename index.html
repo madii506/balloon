@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BALLOON</title>
+<meta name="description" content="The perfect tech for UP. A pump.fun coin whose creator wallet buys every second and burns every token it buys. Nonstop buys, automated burns and continuous marketing.">
+<meta name="theme-color" content="#2666e8">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BALLOON">
+<meta property="og:description" content="The perfect tech for UP. Nonstop buys, automated burns and continuous marketing.">
+<meta property="og:image" content="/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BALLOON">
+<meta name="twitter:description" content="A dev buy every second. Every pump burned.">
+<meta name="twitter:image" content="/assets/img/og.jpg">
+<link rel="preload" href="/assets/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/style.css?v=1">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three.module.min.js","three/addons/":"/assets/vendor/"}}</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- fixed world: sky, stars, clouds, the balloon -->
+<div class="sky" id="sky" aria-hidden="true"></div>
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<div class="clouds" id="clouds" aria-hidden="true"></div>
+<div class="stage" id="stage" aria-hidden="true"><img class="stage-fallback" src="/assets/img/balloon.webp" alt="" width="600" height="1216"></div>
+
+<!-- altimeter -->
+<aside class="hud" id="hud" aria-label="Altimeter">
+  <div class="hud-scale"><div class="hud-fill" id="hudFill"></div><div class="hud-dot" id="hudDot"></div></div>
+  <div class="hud-read">
+    <div class="hud-k">ALT</div><div class="hud-v" id="hudAlt">0 m</div>
+    <div class="hud-k">AIR</div><div class="hud-v" id="hudAir">101 kPa</div>
+    <div class="hud-k">TEMP</div><div class="hud-v" id="hudTemp">15 °C</div>
+    <div class="hud-layer" id="hudLayer">Troposphere</div>
+  </div>
+</aside>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#launch" aria-label="BALLOON home"><img src="/assets/img/logo.png" alt="" width="34" height="34"><span>balloon</span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#engine">Engine</a><a href="#burn">Burn</a><a href="#fuel">Fuel</a><a href="#live">Live</a><a href="#anatomy">Anatomy</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-r">
+    <button class="pill ca" id="caPill" type="button" aria-label="Copy contract address"><span class="ca-k">CA</span><span class="ca-v" id="caShort">drops at launch</span></button>
+    <a class="btn btn-red btn-s" id="navBuy" href="#" data-act="buy">Buy</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 0 m -->
+<section class="band hero" id="launch" data-alt="0" data-name="Launch site">
+  <div class="col">
+    <p class="kick rv">ALT 0 m · LAUNCH SITE</p>
+    <h1 class="rv" style="--d:.05s"><svg class="wm" viewBox="0 0 57 12" role="img" aria-label="balloon" shape-rendering="crispEdges"><rect x="0" y="0" width="3" height="1"/><rect x="0" y="1" width="3" height="1"/><rect x="0" y="2" width="3" height="1"/><rect x="0" y="3" width="7" height="1"/><rect x="0" y="4" width="8" height="1"/><rect x="0" y="5" width="9" height="1"/><rect x="0" y="6" width="3" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="0" y="7" width="3" height="1"/><rect x="6" y="7" width="3" height="1"/><rect x="0" y="8" width="3" height="1"/><rect x="6" y="8" width="3" height="1"/><rect x="0" y="9" width="9" height="1"/><rect x="0" y="10" width="8" height="1"/><rect x="0" y="11" width="7" height="1"/><rect x="12" y="3" width="7" height="1"/><rect x="11" y="4" width="8" height="1"/><rect x="10" y="5" width="9" height="1"/><rect x="10" y="6" width="3" height="1"/><rect x="16" y="6" width="3" height="1"/><rect x="10" y="7" width="3" height="1"/><rect x="16" y="7" width="3" height="1"/><rect x="10" y="8" width="3" height="1"/><rect x="16" y="8" width="3" height="1"/><rect x="10" y="9" width="9" height="1"/><rect x="11" y="10" width="8" height="1"/><rect x="12" y="11" width="7" height="1"/><rect x="20" y="0" width="3" height="1"/><rect x="20" y="1" width="3" height="1"/><rect x="20" y="2" width="3" height="1"/><rect x="20" y="3" width="3" height="1"/><rect x="20" y="4" width="3" height="1"/><rect x="20" y="5" width="3" height="1"/><rect x="20" y="6" width="3" height="1"/><rect x="20" y="7" width="3" height="1"/><rect x="20" y="8" width="3" height="1"/><rect x="20" y="9" width="3" height="1"/><rect x="20" y="10" width="3" height="1"/><rect x="20" y="11" width="3" height="1"/><rect x="24" y="0" width="3" height="1"/><rect x="24" y="1" width="3" height="1"/><rect x="24" y="2" width="3" height="1"/><rect x="24" y="3" width="3" height="1"/><rect x="24" y="4" width="3" height="1"/><rect x="24" y="5" width="3" height="1"/><rect x="24" y="6" width="3" height="1"/><rect x="24" y="7" width="3" height="1"/><rect x="24" y="8" width="3" height="1"/><rect x="24" y="9" width="3" height="1"/><rect x="24" y="10" width="3" height="1"/><rect x="24" y="11" width="3" height="1"/><rect x="30" y="3" width="5" height="1"/><rect x="29" y="4" width="7" height="1"/><rect x="28" y="5" width="9" height="1"/><rect x="28" y="6" width="3" height="1"/><rect x="34" y="6" width="3" height="1"/><rect x="28" y="7" width="3" height="1"/><rect x="34" y="7" width="3" height="1"/><rect x="28" y="8" width="3" height="1"/><rect x="34" y="8" width="3" height="1"/><rect x="28" y="9" width="9" height="1"/><rect x="29" y="10" width="7" height="1"/><rect x="30" y="11" width="5" height="1"/><rect x="40" y="3" width="5" height="1"/><rect x="39" y="4" width="7" height="1"/><rect x="38" y="5" width="9" height="1"/><rect x="38" y="6" width="3" height="1"/><rect x="44" y="6" width="3" height="1"/><rect x="38" y="7" width="3" height="1"/><rect x="44" y="7" width="3" height="1"/><rect x="38" y="8" width="3" height="1"/><rect x="44" y="8" width="3" height="1"/><rect x="38" y="9" width="9" height="1"/><rect x="39" y="10" width="7" height="1"/><rect x="40" y="11" width="5" height="1"/><rect x="48" y="3" width="7" height="1"/><rect x="48" y="4" width="8" height="1"/><rect x="48" y="5" width="9" height="1"/><rect x="48" y="6" width="3" height="1"/><rect x="54" y="6" width="3" height="1"/><rect x="48" y="7" width="3" height="1"/><rect x="54" y="7" width="3" height="1"/><rect x="48" y="8" width="3" height="1"/><rect x="54" y="8" width="3" height="1"/><rect x="48" y="9" width="3" height="1"/><rect x="54" y="9" width="3" height="1"/><rect x="48" y="10" width="3" height="1"/><rect x="54" y="10" width="3" height="1"/><rect x="48" y="11" width="3" height="1"/><rect x="54" y="11" width="3" height="1"/></svg><span class="sr">BALLOON</span></h1>
+    <p class="lead rv" style="--d:.12s">The perfect tech for UP.<br>Nonstop buys, automated burns and continuous marketing.</p>
+    <p class="sub rv" style="--d:.18s">A pump.fun coin with an engine inside. Every second its creator wallet buys BALLOON, and every token it buys is burned. Fees pay for it, the chain proves it.</p>
+    <div class="cta rv" style="--d:.24s">
+      <a class="btn btn-red" href="#" data-act="buy">Buy on pump.fun</a>
+      <a class="btn btn-w" href="#engine">How it works</a>
+      <a class="btn btn-ghost" href="#" data-act="chart">Chart</a>
+    </div>
+    <div class="status rv" style="--d:.3s">
+      <span class="chip" id="engineChip"><i class="led"></i><b id="engineState">Engine offline</b><em id="engineDetail">starts at launch</em></span>
+      <span class="chip chip-q" id="caChip">Real CA only from this site and the pinned post</span>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#why"><span>Scroll to take off</span><i></i></a>
+</section>
+
+<!-- 300 m -->
+<section class="band" id="why" data-alt="300" data-name="Rooftops">
+  <div class="col">
+    <p class="kick rv"><b>01</b> · ALT 300 m</p>
+    <h2 class="rv">Why charts go quiet</h2>
+    <p class="body rv">Most pump.fun coins never leave the bonding curve. DEXTools put pump.fun's 2026 graduation rate at <b>0.26%</b>. The story is the same every time: the launch buzz fades, the dev stops buying, the chart goes flat, and new traders scroll past.</p>
+    <div class="cards3">
+      <article class="card rv" style="--d:.05s"><span class="card-n">A</span><h3>The dev stops buying</h3><p>Or sells. Either way the most watched wallet on the chart goes silent, and everyone notices.</p></article>
+      <article class="card rv" style="--d:.1s"><span class="card-n">B</span><h3>Volume dries up</h3><p>No trades means no fees, no movement and no reason for anyone to look twice.</p></article>
+      <article class="card rv" style="--d:.15s"><span class="card-n">C</span><h3>Nobody sees it</h3><p>Terminals sort by activity. A quiet coin drops off every list it was on within minutes.</p></article>
+    </div>
+    <p class="callout rv">BALLOON automates the three things a chart needs: <b>constant buying</b>, a <b>shrinking supply</b> and <b>fresh eyes</b>.</p>
+    <p class="fact rv"><span>300 m</span> About the height of the Eiffel Tower (330 m with its antennas).</p>
+  </div>
+</section>
+
+<!-- 1,200 m -->
+<section class="band" id="engine" data-alt="1200" data-name="Low clouds">
+  <div class="col">
+    <p class="kick rv"><b>02</b> · ALT 1,200 m</p>
+    <h2 class="rv">The engine</h2>
+    <p class="body rv">One loop, running every second, paid for by the coin's own trading fees. No team wallet, no manual buys. Five steps:</p>
+    <div class="loop rv" id="loop" aria-hidden="true">
+      <svg viewBox="0 0 320 320" class="loop-svg">
+        <circle cx="160" cy="160" r="118" class="loop-ring"/>
+        <circle cx="160" cy="160" r="118" class="loop-run" id="loopRun"/>
+      </svg>
+      <div class="loop-core"><span class="loop-big" id="loopTick">1</span><span class="loop-small">pump / second</span></div>
+      <span class="loop-node n1">Fees</span><span class="loop-node n2">Claim</span><span class="loop-node n3">Pump</span><span class="loop-node n4">Burn</span><span class="loop-node n5">Repeat</span>
+    </div>
+    <ol class="steps">
+      <li class="rv"><b>Fees in.</b> Every BALLOON trade pays a creator fee in SOL: 0.30% on the bonding curve, then 0.05% to 0.95% on PumpSwap depending on market cap.</li>
+      <li class="rv"><b>Claim.</b> Once a minute the engine claims those fees to the creator wallet with pump.fun's own creator-fee instruction.</li>
+      <li class="rv"><b>Pump.</b> Every second the creator wallet buys BALLOON. That is the pump.</li>
+      <li class="rv"><b>Burn.</b> Every 15 seconds the engine burns everything it bought. The creator wallet never keeps a token.</li>
+      <li class="rv"><b>Repeat.</b> At base speed that is <b class="count" data-to="86400">86,400</b> pumps a day, for as long as fees keep coming in.</li>
+    </ol>
+    <p class="fact rv"><span>1,200 m</span> Air pressure here is already about 13% lower than at sea level.</p>
+  </div>
+</section>
+
+<!-- 3,000 m -->
+<section class="band" id="devbuys" data-alt="3000" data-name="Cloud deck">
+  <div class="col">
+    <p class="kick rv"><b>03</b> · ALT 3,000 m</p>
+    <h2 class="rv">A dev buy every second</h2>
+    <p class="body rv">Trading terminals tag trades from a coin's creator wallet as dev buys and dev sells. BALLOON's engine buys from the creator wallet, so its chart fills with dev buys, one a second, every second the fees allow. Never a dev sell.</p>
+    <figure class="chart rv" aria-label="How dev buys show on a chart (illustration)">
+      <svg viewBox="0 0 560 220" class="chart-svg" id="dbChart"></svg>
+      <figcaption>How it reads on a chart: each marker is one engine buy from the creator wallet. Illustration.</figcaption>
+    </figure>
+    <div class="kv rv">
+      <div><span>Buys from</span><a class="mono" id="creatorLink" href="#" data-act="creator">creator wallet · set at launch</a></div>
+      <div><span>Sells</span><b>none, ever</b></div>
+      <div><span>Base speed</span><b>60 a minute</b></div>
+    </div>
+    <p class="fact rv"><span>3,000 m</span> Water boils at about 90 °C up here.</p>
+  </div>
+</section>
+
+<!-- 5,500 m -->
+<section class="band" id="burn" data-alt="5500" data-name="Thin air">
+  <div class="col">
+    <p class="kick rv"><b>04</b> · ALT 5,500 m</p>
+    <h2 class="rv">Every pump, burned</h2>
+    <p class="body rv">Each token the engine buys is destroyed with the SPL Token burn instruction. A burn removes tokens from the supply for good, and Solscan lists every one as a Burn. Supply starts at 1,000,000,000 and can only go down.</p>
+    <div class="supply rv" id="supplyBox">
+      <div class="supply-row"><span>Supply left</span><b id="supplyLeft">1,000,000,000</b></div>
+      <div class="bar"><i id="supplyBar" style="width:100%"></i></div>
+      <div class="supply-row small"><span>Burned so far</span><b id="burnedAmt">—</b></div>
+      <p class="note" id="supplyNote">Live from the chain once the CA is set. Until then the full 1,000,000,000 is shown.</p>
+    </div>
+    <div class="cards2">
+      <article class="card rv"><h3>Every 15 seconds</h3><p>The engine reads its own token balance and burns all of it in one BurnChecked transaction.</p></article>
+      <article class="card rv"><h3>Nothing held back</h3><p>No dev bag builds up. If you see BALLOON sitting in the creator wallet, the next burn is at most 15 seconds away.</p></article>
+    </div>
+    <p class="fact rv"><span>5,500 m</span> Half of the air on Earth is now below you.</p>
+  </div>
+</section>
+
+<!-- 9,000 m -->
+<section class="band" id="fuel" data-alt="9000" data-name="Above Everest">
+  <div class="col">
+    <p class="kick rv"><b>05</b> · ALT 9,000 m</p>
+    <h2 class="rv">Fuel: creator fees</h2>
+    <p class="body rv">The engine burns SOL that BALLOON's own trading creates. pump.fun pays the creator a share of every trade, in SOL. These are pump.fun's published rates (fee page last updated 7 December 2026):</p>
+    <div class="fees rv">
+      <div class="fees-row"><span>Bonding curve</span><b>0.30%</b><em>creator · total fee 1.25%</em></div>
+      <div class="fees-row"><span>PumpSwap, 0–420 SOL cap</span><b>0.30%</b><em>creator</em></div>
+      <div class="fees-row"><span>PumpSwap, 420–1,470 SOL cap</span><b>0.95%</b><em>creator, highest tier</em></div>
+      <div class="fees-row"><span>PumpSwap, above 98,240 SOL cap</span><b>0.05%</b><em>creator, lowest tier</em></div>
+    </div>
+    <div class="tiers rv" aria-label="PumpSwap creator fee by market cap">
+      <div class="tiers-bars" id="tierBars"></div>
+      <div class="tiers-axis"><span>0 SOL</span><span>market cap →</span><span>98,240+ SOL</span></div>
+    </div>
+    <div class="calc rv" id="calc">
+      <h3>Fuel calculator</h3>
+      <label>Volume per hour <output id="cVolOut">200 SOL</output><input type="range" id="cVol" min="5" max="5000" step="5" value="200"></label>
+      <label>Phase
+        <select id="cPhase">
+          <option value="0.003">Bonding curve · 0.30%</option>
+          <option value="0.003">PumpSwap 0–420 SOL · 0.30%</option>
+          <option value="0.0095" selected>PumpSwap 420–1,470 SOL · 0.95%</option>
+          <option value="0.0075">PumpSwap 4,420–9,820 SOL · 0.75%</option>
+          <option value="0.005">PumpSwap 29,470–34,380 SOL · 0.50%</option>
+          <option value="0.0005">PumpSwap 98,240+ SOL · 0.05%</option>
+        </select>
+      </label>
+      <label>Buy per pump <output id="cBuyOut">0.001 SOL</output><input type="range" id="cBuy" min="0.0002" max="0.01" step="0.0001" value="0.001"></label>
+      <div class="calc-out">
+        <div><span>Creator fees / hour</span><b id="oFees">—</b></div>
+        <div><span>Pumps / minute the fees cover</span><b id="oRpm">—</b></div>
+        <div><span>SOL into buys / hour</span><b id="oBuys">—</b></div>
+        <div><span>Network cost / hour</span><b id="oNet">—</b></div>
+      </div>
+      <p class="note">Network cost assumes the 0.000005 SOL base fee plus a 0.00001 SOL priority fee per transaction. The engine never spends below its reserve; when fuel runs low it waits for the next claim.</p>
+    </div>
+    <p class="fact rv"><span>9,000 m</span> Just above the top of Everest (8,849 m).</p>
+  </div>
+</section>
+
+<!-- 12,000 m -->
+<section class="band" id="heat" data-alt="12000" data-name="Jet stream">
+  <div class="col">
+    <p class="kick rv"><b>06</b> · ALT 12,000 m</p>
+    <h2 class="rv">Heat: real buys speed it up</h2>
+    <p class="body rv">Base speed is 60 pumps a minute. Every real buy of 0.01 SOL or more in the last minute adds 15 pumps a minute, up to 240. The engine watches the live trade stream for BALLOON and ignores its own buys.</p>
+    <div class="gauge rv" id="gauge">
+      <svg viewBox="0 0 300 170" class="gauge-svg">
+        <path d="M30 150 A120 120 0 0 1 270 150" class="g-track"/>
+        <path d="M30 150 A120 120 0 0 1 270 150" class="g-fill" id="gFill"/>
+        <line x1="150" y1="150" x2="150" y2="48" class="g-needle" id="gNeedle"/>
+        <circle cx="150" cy="150" r="9" class="g-hub"/>
+      </svg>
+      <div class="gauge-read"><b id="gRpm">60</b><span>pumps / minute</span></div>
+      <label class="gauge-in">Real buys in the last minute <output id="gNOut">0</output><input type="range" id="gN" min="0" max="14" step="1" value="0"></label>
+      <p class="formula mono">rpm = min(240, 60 + 15 × real buys ≥ 0.01 SOL)</p>
+    </div>
+    <p class="fact rv"><span>12,000 m</span> About −56 °C outside. Airliners cruise between 10 and 12 km.</p>
+  </div>
+</section>
+
+<!-- 18,000 m -->
+<section class="band" id="marketing" data-alt="18000" data-name="Armstrong limit">
+  <div class="col">
+    <p class="kick rv"><b>07</b> · ALT 18,000 m</p>
+    <h2 class="rv">Continuous marketing</h2>
+    <p class="body rv">Attention is the third thing a chart needs. BALLOON gets it three ways, all of them automatic:</p>
+    <div class="cards3">
+      <article class="card rv"><span class="card-n">1</span><h3>The chart itself</h3><p>A trade every second keeps BALLOON at the top of every list sorted by activity or last trade, all day.</p></article>
+      <article class="card rv" style="--d:.05s"><span class="card-n">2</span><h3>The broadcaster</h3><p>The engine posts its own numbers on a timer: pumps, burned supply, fuel and runway. Straight from the engine, no one typing them.</p></article>
+      <article class="card rv" style="--d:.1s"><span class="card-n">3</span><h3>Your post</h3><p>One click shares the live balloon to X with the numbers filled in.</p><button class="btn btn-red btn-s" type="button" data-act="share">Share on X</button></article>
+    </div>
+    <p class="callout rv">No look-alike copy coins. They trick buyers into the wrong CA and get coins flagged. BALLOON's marketing points at one coin: this one.</p>
+    <p class="fact rv"><span>18,000 m</span> Around the Armstrong limit: without a pressure suit, water in your body would boil at body temperature.</p>
+  </div>
+</section>
+
+<!-- 25,000 m -->
+<section class="band" id="live" data-alt="25000" data-name="Ozone layer">
+  <div class="col col-wide">
+    <p class="kick rv"><b>08</b> · ALT 25,000 m</p>
+    <h2 class="rv">Live from the engine</h2>
+    <p class="body rv" id="liveIntro">Every number here comes from the chain or from the engine itself. Before launch they read “—”; nothing is filled in by hand.</p>
+    <div class="stats rv" id="stats">
+      <div class="stat"><span>Pumps / min</span><b id="sRpm">—</b></div>
+      <div class="stat"><span>Pumps today</span><b id="sToday">—</b></div>
+      <div class="stat"><span>Burned</span><b id="sBurned">—</b></div>
+      <div class="stat"><span>Supply left</span><b id="sSupply">—</b></div>
+      <div class="stat"><span>Engine fuel</span><b id="sFuel">—</b></div>
+      <div class="stat"><span>Runway</span><b id="sRunway">—</b></div>
+      <div class="stat"><span>Fees claimed</span><b id="sClaimed">—</b></div>
+      <div class="stat"><span>Real buys · 1 min</span><b id="sReal">—</b></div>
+      <div class="stat"><span>Price</span><b id="sPrice">—</b></div>
+      <div class="stat"><span>Market cap</span><b id="sMcap">—</b></div>
+    </div>
+    <div class="tape rv">
+      <div class="tape-h"><b>Engine tape</b><span id="tapeState">waiting for the first pump</span></div>
+      <ol class="tape-list" id="tape"><li class="tape-empty">The tape starts with the first pump. Every line will link to Solscan.</li></ol>
+    </div>
+    <div class="kv rv">
+      <div><span>Mint</span><a class="mono" id="mintLink" href="#" data-act="mint">set at launch</a></div>
+      <div><span>Creator / engine wallet</span><a class="mono" id="creatorLink2" href="#" data-act="creator">set at launch</a></div>
+      <div><span>Updated</span><b id="sUpdated">—</b></div>
+    </div>
+    <p class="fact rv"><span>25,000 m</span> Inside the ozone layer, which sits roughly 15 to 35 km up.</p>
+  </div>
+</section>
+
+<!-- 33,000 m -->
+<section class="band" id="anatomy" data-alt="33000" data-name="Burst altitude">
+  <div class="col col-wide">
+    <p class="kick rv"><b>09</b> · ALT 33,000 m</p>
+    <h2 class="rv">Anatomy of a pump</h2>
+    <p class="body rv">Three transaction types keep BALLOON going. All of them are signed by the creator wallet and visible on Solscan.</p>
+    <div class="tabs rv" role="tablist">
+      <button role="tab" class="tab on" data-tab="buy" aria-selected="true">The pump</button>
+      <button role="tab" class="tab" data-tab="burn" aria-selected="false">The burn</button>
+      <button role="tab" class="tab" data-tab="claim" aria-selected="false">The claim</button>
+    </div>
+    <div class="tx rv" id="tx-buy">
+      <ol class="ix">
+        <li><span class="prog">Compute Budget</span><b>SetComputeUnitLimit</b><em>caps the work the transaction may do</em></li>
+        <li><span class="prog">Compute Budget</span><b>SetComputeUnitPrice</b><em>the priority fee, so a buy lands within the second</em></li>
+        <li><span class="prog">Associated Token</span><b>CreateIdempotent</b><em>makes sure the wallet has a BALLOON account</em></li>
+        <li><span class="prog">pump.fun</span><b>Buy</b><em>on the bonding curve · program <code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></em></li>
+        <li><span class="prog">PumpSwap</span><b>Buy</b><em>after graduation · program <code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></em></li>
+      </ol>
+      <p class="note">The engine asks PumpPortal's local transaction API for the buy, signs it with the creator key on its own server, and sends it straight to a Solana RPC. The key never leaves the engine.</p>
+    </div>
+    <div class="tx rv" id="tx-burn" hidden>
+      <ol class="ix">
+        <li><span class="prog">Compute Budget</span><b>SetComputeUnitPrice</b><em>priority fee</em></li>
+        <li><span class="prog">SPL Token</span><b>BurnChecked</b><em>the whole balance, with the mint's decimals checked · Token <code>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</code> or Token-2022 <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code>, whichever owns the mint</em></li>
+      </ol>
+      <p class="note">A burn lowers the mint's total supply. Anyone can confirm it with one RPC call: getTokenSupply.</p>
+    </div>
+    <div class="tx rv" id="tx-claim" hidden>
+      <ol class="ix">
+        <li><span class="prog">pump.fun</span><b>collectCreatorFee</b><em>moves SOL from the coin's creator vault (seeds "creator-vault" + creator) to the creator wallet</em></li>
+        <li><span class="prog">PumpSwap</span><b>collectCoinCreatorFee</b><em>after graduation, moves the creator's fee share (as WSOL) to the creator wallet</em></li>
+      </ol>
+      <p class="note">pump.fun collects every fee in the pool's quote asset, so BALLOON's fees arrive as SOL, ready to buy with.</p>
+    </div>
+    <details class="code rv">
+      <summary>Read the engine loop</summary>
+<pre><code>// every tick: one pump, if the tank allows it
+async function pump() {
+  if (fuel() &lt; RESERVE + BUY_SOL) return pause('low fuel');
+  const tx = await pumpportal({ action: 'buy', mint: MINT,
+    amount: BUY_SOL, denominatedInSol: 'true', pool: 'auto' });
+  tx.sign([creator]);
+  await rpc.sendRawTransaction(tx.serialize(), { skipPreflight: true });
+}
+setInterval(burnAll, 15_000);       // BurnChecked, whole balance
+setInterval(claimFees, 60_000);     // collectCreatorFee
+rpm = Math.min(240, 60 + 15 * realBuysLastMinute());</code></pre>
+    </details>
+    <p class="fact rv"><span>33,000 m</span> Most latex weather balloons burst around 30 to 35 km, after swelling to many times their launch size.</p>
+  </div>
+</section>
+
+<!-- 41,000 m -->
+<section class="band" id="risks" data-alt="41000" data-name="Edge of the sky">
+  <div class="col">
+    <p class="kick rv"><b>10</b> · ALT 41,000 m</p>
+    <h2 class="rv">Rules and risks</h2>
+    <ul class="rules">
+      <li class="rv"><b>Buys can't promise a price.</b> The engine adds steady buy pressure and removes supply. The market still decides.</li>
+      <li class="rv"><b>No volume, no fuel.</b> The engine only spends fees it has claimed. If trading stops, pumps slow down and then wait for the next claim.</li>
+      <li class="rv"><b>A hot key runs it.</b> The creator wallet's key lives on the engine server so it can sign every second. That wallet only ever holds fuel.</li>
+      <li class="rv"><b>Hard limits.</b> A SOL reserve the engine never touches, a cap on SOL per minute, and a kill switch on the server.</li>
+      <li class="rv"><b>pump.fun sets the fees.</b> The rates above are from pump.fun's fee page as of 7 December 2026 and can change.</li>
+      <li class="rv"><b>Check, don't trust.</b> Every pump, burn and claim is a public transaction from one wallet.</li>
+      <li class="rv"><b>Not financial advice.</b> Memecoins are volatile. Only use money you can lose.</li>
+    </ul>
+    <p class="fact rv"><span>41,000 m</span> The highest skydive on record started at about 41.4 km, in 2014.</p>
+  </div>
+</section>
+
+<!-- 53,000 m -->
+<section class="band" id="faq" data-alt="53000" data-name="Balloon record">
+  <div class="col">
+    <p class="kick rv"><b>11</b> · ALT 53,000 m</p>
+    <h2 class="rv">FAQ</h2>
+    <div class="faq">
+      <details class="rv"><summary>Is the engine running now?</summary><p>Not until launch. The status chip at the top and the live panel switch on by themselves when the engine starts. Until then they say so.</p></details>
+      <details class="rv"><summary>Where does the money for the buys come from?</summary><p>From BALLOON's creator fees, paid by pump.fun in SOL on every trade. The engine claims them once a minute and spends them one pump at a time.</p></details>
+      <details class="rv"><summary>Why burn instead of holding?</summary><p>A held bag can be sold. A burned token is gone. Burning everything the creator wallet buys means the most watched wallet on the chart can only ever be a buyer.</p></details>
+      <details class="rv"><summary>What happens if trading stops?</summary><p>Fees stop, so fuel stops. The engine keeps its reserve, pauses, and starts again with the next claim. The live panel shows fuel and runway the whole time.</p></details>
+      <details class="rv"><summary>Can the dev sell?</summary><p>The engine never sells. Anything that lands in the creator wallet is burned within 15 seconds, so there is no dev bag to sell.</p></details>
+      <details class="rv"><summary>What does “continuous marketing” mean here?</summary><p>A trade every second keeps the coin active on every terminal, the engine posts its own stats on a timer, and anyone can share the live balloon in one click. No copy coins.</p></details>
+      <details class="rv"><summary>How do I check all of this?</summary><p>Open the creator wallet on Solscan: you will see a buy roughly every second, a burn every 15 seconds and a fee claim every minute. Call getTokenSupply on the mint to see the burned supply.</p></details>
+      <details class="rv"><summary>Which chain?</summary><p>Solana. BALLOON launches on pump.fun and moves to PumpSwap when it graduates; the engine follows it automatically.</p></details>
+    </div>
+    <p class="fact rv"><span>53,000 m</span> The highest an uncrewed balloon has ever flown: 53.0 km, in 2002.</p>
+  </div>
+</section>
+
+<!-- 100 km -->
+<section class="band space" id="space" data-alt="100000" data-name="Kármán line">
+  <div class="col">
+    <p class="kick rv">ALT 100,000 m · KÁRMÁN LINE</p>
+    <h2 class="rv big">No balloon has ever reached space.<br><span>Yet.</span></h2>
+    <div class="cta rv">
+      <a class="btn btn-red" href="#" data-act="buy">Buy on pump.fun</a>
+      <a class="btn btn-w" href="#" data-act="chart">Chart</a>
+      <a class="btn btn-ghost" href="#" data-act="x">X</a>
+      <a class="btn btn-ghost" href="#" data-act="tg">Telegram</a>
+    </div>
+    <p class="foot">BALLOON is a memecoin. Nothing here is financial advice. Facts from pump.fun's fee page (7 Dec 2026), DEXTools and the standard atmosphere. Not affiliated with pump.fun, PumpPortal or Solana.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/js/main.js?v=1" defer></script>
+<script type="module" src="/assets/js/balloon3d.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "balloon-site",
+  "private": true,
+  "description": "BALLOON website: static pages plus one read-only API function (api/balloon.js).",
+  "engines": {
+    "node": "22.x"
+  }
+}
