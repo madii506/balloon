@@ -72,9 +72,10 @@
   }
   if (hasCA) {
     $('#mintLink').textContent = C.ca;
-    $('#caShort').textContent = short(C.ca);
+    const cs = $('#caShort'); if (cs) cs.textContent = short(C.ca);
   }
-  $('#caPill').addEventListener('click', async () => {
+  const caPill = $('#caPill');
+  if (caPill) caPill.addEventListener('click', async () => {
     if (!hasCA) return toast(missing.buy);
     try { await navigator.clipboard.writeText(C.ca); toast('CA copied'); }
     catch (e) { toast(C.ca); }
@@ -220,7 +221,7 @@
     const t = (now - t0) / 1000;
     for (const c of CLOUDS) {
       const y = (((c.y * H + scrollY * c.speed) % H) + H) % H - 300;
-      const x = c.drift ? (((c.x * W + t * c.drift) % W) + W) % W - 300 : c.x * innerWidth - c.w / 2;
+      const x = c.drift ? (((c.x * W + t * c.drift) % W) + W) % W - 300 : c.x * innerWidth - c.w / 2 + Math.sin(t * 0.25 + c.y * 9) * 14;
       c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
     }
   }

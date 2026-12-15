@@ -1,5 +1,6 @@
 /* BALLOON — the live voxel balloon. Faces forward, straight string, swells as it climbs (real balloons do:
-   the air pressure outside drops), pulses with engine pumps, sheds burning voxels on burns. */
+   the air pressure outside drops), pulses with engine pumps, sheds burning voxels on burns.
+   It blinks, its string swings from the knot, it stretches when you scroll fast and spins when you tap it. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
@@ -33,24 +34,47 @@ async function start() {
   const hemi = new THREE.HemisphereLight(0xdbe9ff, 0x223a78, 0.75);
   scene.add(key, fill, hemi);
 
-  // the balloon: one instanced mesh of rounded voxels, exactly the PFP/banner model
+  // the balloon: rounded voxels, exactly the PFP/banner model. The string hangs from a pivot under the knot.
   const vox = model.voxels;
+  const KNOT_END = 26;
+  const bodyV = vox.filter((v) => v[1] <= KNOT_END), strV = vox.filter((v) => v[1] > KNOT_END);
   const geo = new RoundedBoxGeometry(0.95, 0.95, 0.95, 2, 0.2);
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0 });
-  const mesh = new THREE.InstancedMesh(geo, mat, vox.length);
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  vox.forEach(([x, y, z, hex], i) => {
-    m4.makeTranslation(x, -(y - 12), z);
-    mesh.setMatrixAt(i, m4);
-    mesh.setColorAt(i, col.set(hex));
-  });
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor.needsUpdate = true;
+  function voxMesh(list, oy) {
+    const m = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach(([x, y, z, hex], i) => {
+      m4.makeTranslation(x, -(y - 12) - oy, z);
+      m.setMatrixAt(i, m4);
+      m.setColorAt(i, col.set(hex));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.instanceColor.needsUpdate = true;
+    return m;
+  }
+  const mesh = voxMesh(bodyV, 0);
+  const PIVOT_Y = -(KNOT_END + 0.5 - 12);
+  const pivot = new THREE.Group();
+  pivot.position.y = PIVOT_Y;
+  if (strV.length) pivot.add(voxMesh(strV, PIVOT_Y));
   const balloon = new THREE.Group();
-  balloon.add(mesh);
-  const holder = new THREE.Group();   // holder bobs; balloon scales around its body centre
+  balloon.add(mesh, pivot);
+  const holder = new THREE.Group();   // holder bobs and spins; balloon scales around its body centre
   holder.add(balloon);
   scene.add(holder);
+
+  // eyelids: the top row of each eye takes the colour of the voxel above it for a blink
+  const at = new Map(bodyV.map((v, i) => [v[0] + ',' + v[1] + ',' + v[2], i]));
+  const lids = [];
+  bodyV.forEach(([x, y, z, hex], i) => {
+    if (y !== 10 || String(hex).toLowerCase() !== '#16213a') return;
+    const up = at.get(x + ',9,' + z);
+    lids.push([i, hex, up != null ? bodyV[up][3] : '#ec3438']);
+  });
+  function lidsShut(shut) {
+    lids.forEach(([i, open, closed]) => mesh.setColorAt(i, col.set(shut ? closed : open)));
+    mesh.instanceColor.needsUpdate = true;
+  }
 
   // burning voxels that break off the knot
   const PN = 80;
@@ -71,6 +95,14 @@ async function start() {
       p.vx = (Math.random() - 0.5) * 9; p.vy = -4 - Math.random() * 7; p.vz = (Math.random() - 0.5) * 6; p.r = Math.random() * 6; p.s = 0.6 + Math.random() * 0.7;
     }
   }
+  function sparkle(n = 24) {   // a ring of voxels thrown off the body when you tap it
+    for (let k = 0; k < n; k++) {
+      const p = P[pi = (pi + 1) % PN];
+      const a = Math.random() * Math.PI * 2, sp = 9 + Math.random() * 9;
+      p.life = 1; p.x = Math.cos(a) * 9.5; p.y = Math.sin(a) * 11; p.z = 3 + Math.random() * 4;
+      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp + 7; p.vz = (Math.random() - 0.2) * 8; p.r = Math.random() * 6; p.s = 0.5 + Math.random() * 0.6;
+    }
+  }
 
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 1000);
   const target = new THREE.Vector3(0, -9.5, 0);
@@ -89,7 +121,7 @@ async function start() {
   resize();
 
   // inputs
-  let mx = 0.5, my = 0.5, pulse = 0, visible = true;
+  let mx = 0.5, my = 0.5, pmx = 0.5, pulse = 0, visible = true;
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
   addEventListener('balloon:tick', () => { pulse = Math.min(0.05, pulse + 0.035); });
   addEventListener('balloon:burn', () => burst(22));
@@ -99,24 +131,76 @@ async function start() {
   let burnOn = false;
   if (burnSec) new IntersectionObserver((es) => { burnOn = es[0].isIntersecting; }, { threshold: 0.35 }).observe(burnSec);
 
+  // tap the balloon: hit-test the projected body, never steal a tap from a link or a control
+  const v3 = new THREE.Vector3();
+  function hit(x, y) {
+    if (!visible || RM) return false;
+    const r = renderer.domElement.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    v3.set(0, 0, 0).applyMatrix4(balloon.matrixWorld).project(camera);
+    const cx = r.left + (v3.x + 1) / 2 * r.width, cy = r.top + (1 - v3.y) / 2 * r.height;
+    v3.set(10.5, 12.5, 0).applyMatrix4(balloon.matrixWorld).project(camera);
+    const rx = Math.max(8, Math.abs(r.left + (v3.x + 1) / 2 * r.width - cx)), ry = Math.max(8, Math.abs(r.top + (1 - v3.y) / 2 * r.height - cy));
+    const dx = (x - cx) / rx, dy = (y - cy) / ry;
+    return dx * dx + dy * dy <= 1;
+  }
+  window.__balloonHit = hit;
+  let boopT = -10;
+  addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    if (e.target.closest && e.target.closest('a,button,input,select,textarea,label,summary,.nav')) return;
+    if (hit(e.clientX, e.clientY)) { boopT = clock.elapsedTime; sparkle(26); }
+  }, { passive: true });
+
   root.classList.add('has3d');
   const clock = new THREE.Clock();
-  let lastBurst = 0;
+  let lastBurst = 0, lastSY = scrollY, scrollV = 0, sway = 0, swayV = 0, nextBlink = 2.2, blinkEnd = -1, blinks = 0;
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const backOut = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
 
   function frame() {
-    const dt = Math.min(0.05, clock.getDelta());
+    const dt = Math.max(1e-3, Math.min(0.05, clock.getDelta()));
     const t = clock.elapsedTime;
     const alt = window.__balloonAlt || 0;
     // swell with altitude, a weather balloon grows as outside pressure drops
     const swell = 1 + 0.22 * smooth(0, 33000, alt);
     const breathe = window.__engineLive ? 0 : 0.012 * Math.sin(t * 1.6);
     pulse *= Math.pow(0.02, dt);
+    // scrolling fast stretches it a little, like a quick climb
+    const sy = scrollY;
+    scrollV += ((sy - lastSY) / dt - scrollV) * Math.min(1, dt * 8);
+    lastSY = sy;
+    const st = clamp(scrollV / 4200, -0.05, 0.07);
+    // a tap spins it once and wobbles it
+    const bt = t - boopT;
+    let spin = 0, wob = 0;
+    if (bt >= 0 && bt < 1.4) {
+      spin = backOut(Math.min(1, bt / 0.9)) * Math.PI * 2;
+      wob = 0.09 * Math.sin(bt * 18) * Math.exp(-bt * 4);
+    }
     const s = swell * (1 + breathe + pulse);
-    balloon.scale.setScalar(s);
+    balloon.scale.set(s * (1 - st * 0.5 + wob), s * (1 + st - wob), s);
     holder.position.y = Math.sin(t * 0.9) * 0.7;
+    holder.rotation.y = spin;
     balloon.rotation.x = THREE.MathUtils.lerp(balloon.rotation.x, THREE.MathUtils.degToRad(10 + (my - 0.5) * 4), 0.05);
     balloon.rotation.y = THREE.MathUtils.lerp(balloon.rotation.y, THREE.MathUtils.degToRad((mx - 0.5) * 7), 0.05);
+    // the string: a straight line that swings from the knot
+    const push = (mx - pmx) / dt;
+    pmx = mx;
+    const wind = Math.sin(t * 0.7) * 0.35 + Math.sin(t * 1.9) * 0.15 + Math.min(1, Math.abs(scrollV) / 2500) * Math.sin(t * 9) * 1.4;
+    swayV += (-26 * sway - 2.6 * swayV - push * 1.4 + wind) * dt;
+    sway = clamp(sway + swayV * dt, -0.32, 0.32);
+    pivot.rotation.z = sway;
+    // blink every few seconds, sometimes twice
+    if (lids.length) {
+      if (blinkEnd < 0 && t >= nextBlink) { lidsShut(true); blinkEnd = t + 0.12; }
+      else if (blinkEnd >= 0 && t >= blinkEnd) {
+        lidsShut(false); blinkEnd = -1;
+        blinks = blinks ? 0 : (Math.random() < 0.25 ? 1 : 0);
+        nextBlink = t + (blinks ? 0.16 : 2.4 + Math.random() * 3.6);
+      }
+    }
     if (burnOn && !window.__engineLive && t - lastBurst > 2.6) { burst(14); lastBurst = t; }
     for (let i = 0; i < PN; i++) {
       const p = P[i];
